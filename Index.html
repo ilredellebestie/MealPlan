@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e7d5a">
+<title>Meal Plan</title>
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--ink:#1c1e1b;--mut:#6a6e66;--line:#e2e0d8;--acc:#2e7d5a;--on:#fff;--bad:#c0392b;--warn:#b86e00;--ok:#2e7d5a;--chip:#eceae2}
+html[data-theme=dark]{--bg:#111311;--card:#1a1d1a;--ink:#ecece6;--mut:#9aa096;--line:#2b302b;--acc:#4fb383;--on:#07150e;--bad:#ef6e5f;--warn:#e3a54b;--ok:#4fb383;--chip:#252a25;color-scheme:dark}
+html[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--chip);border:0;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+button.pri{background:var(--acc);color:var(--on);font-weight:600}
+button.on{background:var(--acc);color:var(--on)}
+button.x{min-height:36px;min-width:36px;padding:0;background:transparent;color:var(--mut)}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:90px;resize:vertical}
+h1{font-size:19px;margin:0}
+h3{margin:4px 0 10px;font-size:17px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hbtn{display:flex;gap:8px}
+.chips{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chip{min-height:0;border-radius:99px;padding:5px 11px;font-size:14px;font-weight:600;background:var(--chip);color:var(--ink);display:inline-block}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:#fff;background:var(--bad)}
+.confp{margin-top:6px;font-size:14px;color:var(--bad)}
+main{padding:10px 12px}
+.card,.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.day.shop{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
+.dh strong{font-size:17px;min-width:92px}
+.seg{display:flex;gap:4px}.seg button{min-height:40px;padding:0 10px;font-size:14px}
+.seg.wide{margin-bottom:8px}.seg.wide button{flex:1}
+.ico{min-width:44px;padding:0;font-size:18px}
+.sw{display:block;width:100%;margin:8px 0 4px;text-align:left;min-height:42px}
+.sw::before{content:"○ ";}.sw.on::before{content:"● ";}
+.slot{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;border-radius:0}
+.slot.bad{border-top-color:var(--bad);background:rgba(192,57,43,.08);border-radius:10px;padding:8px}
+.slot.off{opacity:.65}
+.sh{display:flex;align-items:center;justify-content:space-between}
+.sl{font-weight:700}
+.st{min-height:36px;font-size:14px;padding:0 10px}
+.s-schiscetta{background:#e8f1ff;color:#1c4f9c}.s-veloce{background:#fff1d6;color:#8a5a00}
+.s-libero{background:#f1e6ff;color:#5b2a9c}.s-escluso{background:var(--chip);color:var(--mut)}
+html[data-theme=dark] .s-schiscetta{background:#1d2c46;color:#9cc2ff}
+html[data-theme=dark] .s-veloce{background:#40320f;color:#f0c46c}
+html[data-theme=dark] .s-libero{background:#31204a;color:#cfa8ff}
+.dl{margin:6px 0}
+.who{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.dm{display:flex;align-items:center;gap:4px}
+.dish{flex:1;text-align:left;min-height:46px;font-weight:600;background:transparent;border:1px solid var(--line);padding:6px 12px}
+.dish.empty{color:var(--acc);border-style:dashed;width:100%}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tag{font-style:normal;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--mut)}
+.t-carne{background:#fde4e0;color:#a52a1d}.t-affettato{background:#fde9d9;color:#98521a}.t-pan{background:#e0f3e8}
+html[data-theme=dark] .t-carne{background:#4a1f1a;color:#ffb3a8}
+html[data-theme=dark] .t-affettato{background:#47301c;color:#ffcf9e}
+html[data-theme=dark] .t-pan{background:#1f3a2b}
+details{margin-top:4px;font-size:14px;color:var(--mut)}
+summary{cursor:pointer;min-height:28px}
+.mut{color:var(--mut);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:transparent;border-radius:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);padding:0}
+nav button b{font-size:20px;line-height:1}
+nav button.on{color:var(--acc);background:transparent;font-weight:700}
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end}
+.sheet[hidden]{display:none}
+.bk{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.pn{position:relative;width:100%;max-height:90vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:8px 14px calc(20px + env(safe-area-inset-bottom))}
+.ph{display:flex;justify-content:flex-end}
+.bigb{display:block;width:100%;text-align:left;margin-bottom:8px;min-height:52px}
+.bigb small{display:block;color:var(--mut);font-weight:400}
+.bigb.on small{color:inherit}
+.pi{display:block;width:100%;text-align:left;margin-bottom:8px;background:var(--card);border:1px solid var(--line);padding:10px 12px;min-height:56px}
+.pi .pn2{font-weight:600;display:block}
+.ab{font-size:12px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);margin-right:4px}
+.ab.y{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.warnc{color:var(--bad);font-size:12px;font-weight:600}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.row>*{flex:1}.row>button{flex:0 0 auto}
+.prow{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);padding:6px 0}
+.prow .pt{flex:1;font-weight:600}
+.prow input{width:84px;min-height:40px}
+.star{min-width:40px;padding:0;min-height:40px;font-size:18px;color:var(--mut)}
+.star.on{background:var(--acc);color:var(--on)}
+.sec h3{margin-top:0}
+.cat{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:12px 0 4px}
+.it{display:flex;width:100%;text-align:left;align-items:center;gap:10px;background:transparent;border-top:1px solid var(--line);border-radius:0;min-height:48px;padding:6px 2px}
+.it::before{content:"☐";font-size:20px}
+.it.done::before{content:"☑";color:var(--acc)}
+.it.done span{text-decoration:line-through;color:var(--mut)}
+.it span{flex:1}.it em{font-style:normal;color:var(--mut)}
+.it small{display:block;color:var(--mut)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;max-width:90%;text-align:center;font-size:14px}
+.toast[hidden]{display:none}
+.rc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);margin-bottom:8px;padding:10px 12px;min-height:56px}
+.sub{color:var(--mut);font-size:14px;margin:-4px 0 8px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.dang{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow"><h1>Meal plan</h1>
+    <div class="hbtn"><button class="ico" data-act="tema" aria-label="Cambia tema">◐</button><button class="pri" data-act="gen">Genera bozza</button></div>
+  </div>
+  <div id="chips" class="chips"></div>
+  <div id="confp" class="confp" hidden></div>
+</header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<div id="sheet" class="sheet" hidden><div class="bk" data-act="close"></div><div class="pn"><div class="ph"><button class="x" data-act="close" aria-label="Chiudi">✕</button></div><div id="sbody"></div></div></div>
+<div id="toast" class="toast" hidden></div>
+<input type="file" id="imp" accept="application/json,.json" hidden>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const GIORNI=['Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato','Domenica'];
+const GS=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+const NOME={A:'Ale',M:'Marlene'};
+const TAGS={carne:'Carne',affettato:'Affettato',pul:'Pesce/uova/legumi',riso:'Riso',couscous:'Cous cous',polenta:'Polenta',piadina:'Piadina',pasta:'Pasta',veloce:'Veloce',batch:'Batch'};
+const STATI={normale:['Normale',''],schiscetta:['Schiscetta','Priorità: riso, cous cous, polenta, piadine'],veloce:['Cena veloce','Piatti rapidi o pre-preparati'],escluso:['Escluso','Pasto fuori: ignorato'],libero:['Pasto libero','Ignorato nel piano e nella spesa']};
+const SKIP=s=>s==='escluso'||s==='libero';
+const MAXC=3;
+const KEY='mealplan.v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+
+/* ---------- ingredienti ---------- */
+function parseIng(txt){
+  return String(txt||'').split(/[;\n]/).map(s=>s.trim()).filter(Boolean).map(s=>{
+    /* una quantità c'è solo con un'unità esplicita (kg, g, ml, l, pz) a fine o a inizio riga: "Farina 00" resta un nome */
+    let n=s,q=null,u='',v,m=s.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|pz)$/i);
+    if(m){n=m[1];v=m[2];u=m[3]}
+    else if((m=s.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|l|pz)\s+(.+)$/i))){v=m[1];u=m[2];n=m[3]}
+    if(v!==undefined){q=parseFloat(v.replace(',','.'));u=u.toLowerCase();if(u==='kg'){q*=1000;u='g'}else if(u==='l'){q*=1000;u='ml'}}
+    return {n:n.trim(),q,u};
+  });
+}
+function fmtQ(q,u){if(q==null)return '';const v=Math.round(q*10)/10;return String(v).replace('.',',')+' '+u}
+function ingText(l){return (l||[]).map(i=>i.n+(i.q!=null?' '+fmtQ(i.q,i.u):'')).join(', ')}
+function ingEdit(l){return (l||[]).map(i=>i.n+(i.q!=null?' '+i.q+i.u:'')).join('\n')}
+
+/* ---------- ricettario base (dai due regimi alimentari) ----------
+   [nome, pasto P/C, tipi giorno, tag, ingredienti Ale, ingredienti Marlene ('=' uguale, '' non previsto), extra] */
+const RB=[
+/* Ipocalorica 1 - pranzo */
+["Cous cous con zucchine e tonno","P","1","couscous pul veloce","Cous cous 80g; Zucchine; Tonno al naturale 56g","Cous cous 60g; Zucchine; Tonno al naturale 56g"],
+["Pasta con zucchine e tonno","P","1","pasta pul veloce","Pasta 80g; Zucchine; Tonno al naturale 56g","Pasta 70g; Zucchine; Tonno al naturale 56g"],
+["Riso basmati con zucchine, tonno e uovo","P","1","riso pul","Riso basmati 80g; Zucchine; Tonno al naturale 56g; Uova 1pz","Riso basmati 60g; Zucchine; Tonno al naturale 56g; Uova 1pz"],
+["Piadina con prosciutto e philadelphia","P","1","piadina affettato veloce","Piadina 75g; Prosciutto cotto o crudo 80g; Philadelphia senza lattosio 50g; Lattughino","="],
+["Pasta e ceci","P","1","pasta pul","Pasta 60g; Ceci 150g",""],
+["Riso carnaroli con zucchine e grana","P","1","riso","Riso carnaroli 80g; Zucchine; Grana padano 20g","Riso carnaroli 70g; Zucchine; Grana padano 20g"],
+["Pasta con zucchine e grana","P","1","pasta veloce","Pasta 80g; Zucchine; Grana padano 20g",""],
+["Pasta con pomodoro e grana","P","1","pasta veloce","","Pasta 80g; Salsa di pomodoro; Grana padano 20g"],
+["Riso carnaroli con piselli","P","1","riso pul","Riso carnaroli 70g; Zucchine; Piselli 150g","Riso carnaroli 60g; Zucchine; Piselli 150g"],
+["Riso basmati con piselli e uovo","P","1","riso pul","Riso basmati 70g; Zucchine; Piselli 100g; Uova 1pz","Riso basmati 60g; Zucchine; Piselli 100g; Uova 1pz"],
+["Piadina con mozzarella e ortaggi","P","1","piadina veloce","Piadina 75g; Mozzarella 100g; Ortaggi","="],
+["Pasta con ricotta di capra e radicchio","P","1","pasta","Pasta 70g; Ricotta di capra 50g; Radicchio",""],
+["Cous cous con ceci, melanzane e olive","P","1","couscous pul","","Cous cous 50g; Pomodorini; Pomodorini secchi; Melanzane grigliate; Olive 6pz; Ceci 150g"],
+["Purè di patate con grana e uova","P","1","pul","","Patate 250g; Latte parzialmente scremato; Burro 10g; Grana padano 20g; Uova 2pz"],
+/* Ipocalorica 1 - cena */
+["Bistecca o hamburger di manzo","C","1","carne veloce","Bistecca o hamburger di manzo 150g","="],
+["Branzino gratinato","C","1","pul","Branzino 180g; Pangrattato 10g; Prezzemolo","="],
+["Petto di tacchino con funghi","C","1","carne veloce","Petto di tacchino 190g; Farina 00; Limone; Funghi","="],
+["Passato di zucca e carota con crescenza","C","1","batch","Zucca; Carote; Crescenza senza lattosio 100g","Zucca; Carote; Crescenza senza lattosio 160g"],
+["Spinaci con uova e grana","C","1","pul veloce","Spinaci; Uova 2pz; Grana padano 30g","Spinaci; Uova 2pz; Grana padano 40g"],
+["Crema di ceci e cozze","C","1","pul","Ceci 150g; Cozze 150g","="],
+["Passato di ortaggi con fiocchi di latte","C","1","batch","Ortaggi; Fiocchi di latte 175g",""],
+["Fagioli con scarola e grana","C","1","pul","Fagioli 250g; Scarola; Grana padano 20g",""],
+["Vellutata di zucca e carote con robiola","C","1","batch","Zucca; Carote; Robiola 100g",""],
+["Polpette di merluzzo al forno","C","1","pul batch","Merluzzo 200g; Prezzemolo; Pangrattato 10g",""],
+/* Ipocalorica 2 - pranzo */
+["Riso basmati con zucchine e gamberetti","P","2","riso pul","Riso basmati 70g; Zucchine; Gamberetti 150g","Riso basmati 60g; Zucchine; Gamberetti 150g",{nota:"Gamberetti: 80 g bolliti, circa 150 g a crudo."}],
+["Pasta con spinaci e ricotta","P","2","pasta veloce","Pasta 80g; Spinaci; Ricotta senza lattosio 100g","Pasta 70g; Spinaci; Ricotta senza lattosio 80g"],
+["Cous cous con zucchine e salmone affumicato","P","2","couscous pul veloce","Cous cous 70g; Zucchine; Salmone affumicato 60g","Cous cous 60g; Zucchine; Salmone affumicato 60g"],
+["Piadina con hummus e philadelphia","P","2","piadina veloce","Piadina 75g; Hummus di ceci 100g; Philadelphia senza lattosio 50g; Insalata verde","Piadina senza glutine 75g; Hummus di ceci 100g; Philadelphia senza lattosio 50g; Insalata verde"],
+["Riso con fagioli o piselli","P","2","riso pul","Riso carnaroli 70g; Fagioli 150g","Riso basmati 60g; Pomodorini; Fagioli 150g"],
+["Pasta con lenticchie (ragù vegetale)","P","2","pasta pul batch","Pasta 70g; Lenticchie 150g","Pasta 60g; Passata di pomodoro; Lenticchie 150g"],
+["Pasta con pesto","P","2","pasta veloce","Pasta 80g; Zucchine; Pesto 15g","="],
+["Gnocchi con grana","P","2","pasta veloce","Gnocchi 200g; Zucchine; Grana padano 20g","Gnocchi 200g; Salsa di pomodoro; Grana padano 20g"],
+["Pasta e fagioli","P","2","pasta pul batch","Pasta 70g; Fagioli 150g","Pasta 60g; Fagioli 150g"],
+["Patate e fusi di pollo","P","2","carne batch","Patate 300g; Fusi di pollo 2pz","Patate 250g; Fusi di pollo 2pz"],
+["Farro con zucca e speck","P","2","affettato","Farro 80g; Zucca; Speck 50g","Farro 70g; Zucca; Speck 50g"],
+["Gnocchi con zucca e gamberetti","P","2","pul","Gnocchi 200g; Zucca; Gamberetti 150g","Gnocchi 150g; Zucca; Gamberetti 150g"],
+["Pasta con zucca e gamberetti","P","2","pasta pul","Pasta 80g; Zucca; Gamberetti 150g",""],
+["Pasta con broccoli e acciughe","P","2","pasta pul","Pasta 90g; Broccoli o cime di rapa; Acciughe 4pz; Grana padano 20g","Pasta 80g; Broccoli o cime di rapa; Acciughe 4pz; Grana padano 20g"],
+["Pasta con pesce spada e olive","P","2","pasta pul","Pasta 80g; Pesce spada 100g; Olive 6pz","Pasta 70g; Pesce spada 100g; Pomodorini; Olive 6pz"],
+["Pasta con ceci e rosmarino","P","2","pasta pul","Pasta 70g; Ceci 150g; Rosmarino","Pasta 60g; Ceci 150g; Rosmarino"],
+["Polenta con lenticchie in umido","P","2","polenta pul batch","Polenta istantanea 70g; Lenticchie 200g","Polenta istantanea 60g; Lenticchie 200g"],
+["Polenta con merluzzo in umido","P","2","polenta pul","Polenta istantanea 70g; Merluzzo 150g","Polenta istantanea 60g; Merluzzo 150g"],
+["Cous cous con petto di pollo","P","2","couscous carne veloce","Cous cous 70g; Petto di pollo 100g","Cous cous 50g; Petto di pollo 100g"],
+["Ravioli di magro o di carne","P","2","veloce","Ravioli 150g","="],
+["Gnocchi al ragù di carne","P","2","batch","Gnocchi 170g; Ragù di carne 40g",""],
+["Spätzle con speck e philadelphia","P","2","affettato","Spetzle 170g; Speck 50g; Philadelphia senza lattosio 45g",""],
+["Polenta con uova all'occhio di bue","P","2","polenta pul veloce","Polenta istantanea 60g; Uova 2pz",""],
+["Polenta con spezzatino di manzo","P","2","polenta carne batch","Polenta istantanea 50g; Manzo per spezzatino 120g",""],
+/* Ipocalorica 2 - cena */
+["Petto di pollo a scaloppina","C","2","carne veloce","Petto di pollo 180g; Farina 00; Limone","="],
+["Fettine di vitello","C","2","carne veloce","Fettine di vitello 170g","="],
+["Macinato di manzo e peperoni","C","2","carne","Macinato di manzo 150g; Peperoni","="],
+["Primo sale al forno con olive","C","2","veloce","Primo sale senza lattosio 150g; Olive 6pz","Primo sale senza lattosio 150g; Olive 6pz; Pomodorini"],
+["Insalata di lenticchie e feta","C","2","pul veloce","Lenticchie 200g; Feta senza lattosio 50g","Lenticchie 200g; Feta senza lattosio 50g; Pomodorini; Olive 6pz"],
+["Lenticchie in umido","C","2","pul batch","Lenticchie 250g","="],
+["Roast beef con grana","C","2","carne veloce","Roast beef 150g; Grana padano 20g","="],
+["Orata al forno","C","2","pul","Orata 180g; Limone","="],
+["Insalata di gamberi e avocado","C","2","pul veloce","Code di gamberi 200g; Prezzemolo; Avocado 50g","="],
+["Zuppa di cavolo nero e fagioli","C","2","pul batch","Cavolo nero; Fagioli 250g","="],
+["Polpette di manzo","C","2","carne batch","Macinato di manzo 100g; Uova 1pz; Pangrattato 10g; Parmigiano 20g","="],
+["Polpette di legumi","C","2","pul batch","Legumi 150g; Uova 1pz; Parmigiano 20g","="],
+["Seppie con piselli","C","2","pul","Seppie 160g; Piselli 150g",""],
+["Totani al forno","C","2","pul","Totani 200g; Pomodorini; Pangrattato 10g",""],
+["Polpette di fagioli o ceci","C","2","pul batch","Fagioli 200g; Grana padano 10g; Pangrattato 10g",""],
+["Involtini di vitello con scamorza","C","2","carne affettato","Fettine di vitello 120g; Scamorza 50g; Prosciutto cotto 50g",""],
+/* Ipocalorica 3 - pranzo (base: Wasa / tarallini / patate, più una proteina) */
+["Insalatona con petto di pollo","P","3","carne veloce","Petto di pollo 150g; Yogurt greco 30g; Ortaggi","=",{nota:"Base a scelta: Wasa, tarallini o patate (Ale 3 Wasa/40 g tarallini/200 g patate; Marlene 2 Wasa/30 g/150 g)."}],
+["Mozzarella di bufala","P","3","veloce","Mozzarella di bufala 80g","Mozzarella di bufala 80g; Pomodori"],
+["Frittata con crescenza di capra e porri","P","3","pul","Uova 2pz; Crescenza di capra 50g; Porri","="],
+["Insalata di ceci con grana","P","3","pul veloce","Ceci 150g; Grana padano 30g; Rucola","Ceci 150g; Grana padano 30g; Rucola; Pomodorini",{nota:"In alternativa 50 g di salmone affumicato al posto del grana."}],
+["Frittata di albumi con zucchine e salmone","P","3","pul","Albume d'uovo 200ml; Grana padano 20g; Zucchine; Salmone affumicato 50g","="],
+["Vellutata di zucca e carote con ricotta","P","3","pul batch","Zucca; Carote; Ricotta senza lattosio 150g","="],
+["Uova all'occhio di bue","P","3","pul veloce","Uova 2pz","Uova 2pz; Passata di pomodoro"],
+["Polenta con merluzzo in umido (senza base)","P","3","polenta pul","Polenta istantanea 50g; Merluzzo 120g","",{base:false}],
+/* Ipocalorica 3 - cena */
+["Lonza di maiale","C","3","carne veloce","Lonza di maiale 150g; Farina 00; Limone","="],
+["Insalata di tonno e fagioli","C","3","pul veloce","Cipolle; Prezzemolo; Tonno al naturale 56g; Fagioli 150g","="],
+["Spezzatino di vitello","C","3","carne batch","Vitello 150g","="],
+["Zucca al forno con feta","C","3","","Zucca; Feta senza lattosio 100g","="],
+["Trancio di salmone","C","3","pul veloce","Salmone 150g","="],
+["Insalata di merluzzo e ceci","C","3","pul","Merluzzo 120g; Cec
