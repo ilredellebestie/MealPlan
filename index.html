@@ -424,7 +424,21 @@ function shopText(){
 }
 
 /* ---------- rendering ---------- */
-function render(){rebuildRM();AN=analyze();document.documentElement.dataset.theme=themeOf();renderTop();renderMain();renderNav()}
+/* ---------- date: oggi in cima, i giorni passati si svuotano ---------- */
+const dataISO=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const idxGiorno=x=>(x.getDay()+6)%7;
+function scorriGiorni(){
+  const ora=new Date(),oggi=dataISO(ora);if(S.oggi===oggi)return;
+  if(S.oggi){
+    const p=S.oggi.split('-').map(Number),da=new Date(p[0],p[1]-1,p[2]);
+    const passati=Math.round((new Date(ora.getFullYear(),ora.getMonth(),ora.getDate())-da)/864e5);
+    for(let k=0;k<Math.min(passati,7);k++){const g=S.giorni[(idxGiorno(da)+k)%7];['P','C'].forEach(m=>{g[m].A=null;g[m].M=null})}
+  }
+  S.oggi=oggi;save();
+}
+function dataDi(d){const x=new Date();x.setDate(x.getDate()+(d-idxGiorno(x)+7)%7);return x}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.oggi!==dataISO(new Date()))render()});
+function render(){scorriGiorni();rebuildRM();AN=analyze();document.documentElement.dataset.theme=themeOf();renderTop();renderMain();renderNav()}
 function renderTop(){
   const {n,conf}=AN;const lib=S.giorni.reduce((a,g)=>a+['P','C'].filter(m=>g[m].stato==='libero').length,0);
   $('chips').innerHTML='<span class="chip '+(n>MAXC?'bad':n===MAXC?'warn':'ok')+'">Carne '+n+'/'+MAXC+'</span><button class="chip '+(conf.length?'bad':'ok')+'" data-act="conf">Conflitti '+conf.length+'</button><span class="chip">Liberi '+lib+'</span>';
@@ -438,10 +452,10 @@ function renderMain(){
   const f={piano:viewPiano,dispensa:viewDispensa,spesa:viewSpesa,ricette:viewRicette,imp:viewImp}[S.tab]||viewPiano;
   $('main').innerHTML=f();
 }
-function viewPiano(){return S.giorni.map((_,d)=>dayCard(d)).join('')}
+function viewPiano(){const o=idxGiorno(new Date());return S.giorni.map((_,k)=>dayCard((o+k)%7)).join('')}
 function dayCard(d){
   const day=S.giorni[d],shop=S.spesa.giorni.indexOf(d)>=0;
-  return '<section class="day'+(shop?' shop':'')+'"><div class="dh"><strong>'+GIORNI[d]+'</strong>'+
+  return '<section class="day'+(shop?' shop':'')+'"><div class="dh"><strong>'+GIORNI[d]+' '+dataDi(d).getDate()+'</strong>'+
    '<div class="seg">'+['1','2','3'].map(t=>'<button class="'+(day.tipo===t?'on':'')+'" data-act="tipo" data-d="'+d+'" data-v="'+t+'">Ipo '+t+'</button>').join('')+'</div>'+
    '<button class="ico'+(shop?' on':'')+'" data-act="shop" data-d="'+d+'" aria-label="Giorno di spesa">🛒</button></div>'+
    '<button class="sw'+(day.turno12?' on':'')+'" data-act="turno" data-d="'+d+'">Marlene turno dalle 12:00</button>'+
